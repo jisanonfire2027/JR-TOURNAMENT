@@ -172,7 +172,7 @@ tr:hover td{background:#f8fafc}
 <!-- LOGIN -->
 <div id="loginScreen">
   <div class="card login-box">
-    <svg width="62" height="62" viewBox="0 0 64 64" fill="none" style="margin:0 auto 10px;">
+    <svg class="jr-logo" width="62" height="62" viewBox="0 0 64 64" fill="none" style="margin:0 auto 10px;">
       <rect x="4" y="4" width="56" height="56" rx="17" fill="#2563EB"/>
       <path d="M32 12L48 19V31C48 41.5 41.2 50.8 32 54C22.8 50.8 16 41.5 16 31V19L32 12Z" fill="#fff" fill-opacity=".22"/>
       <path d="M34 18L22 34H31L29 46L42 30H33L34 18Z" fill="#FACC15"/>
@@ -192,7 +192,7 @@ tr:hover td{background:#f8fafc}
 <div class="shell hidden" id="shell">
   <aside class="sidebar" id="sidebar">
     <div class="side-brand">
-      <svg width="36" height="36" viewBox="0 0 64 64"><rect x="4" y="4" width="56" height="56" rx="16" fill="#2563EB"/><path d="M32 12L48 19V31C48 41.5 41.2 50.8 32 54C22.8 50.8 16 41.5 16 31V19L32 12Z" fill="#fff" fill-opacity=".22"/><path d="M34 18L22 34H31L29 46L42 30H33L34 18Z" fill="#FACC15"/></svg>
+      <svg class="jr-logo" width="36" height="36" viewBox="0 0 64 64"><rect x="4" y="4" width="56" height="56" rx="16" fill="#2563EB"/><path d="M32 12L48 19V31C48 41.5 41.2 50.8 32 54C22.8 50.8 16 41.5 16 31V19L32 12Z" fill="#fff" fill-opacity=".22"/><path d="M34 18L22 34H31L29 46L42 30H33L34 18Z" fill="#FACC15"/></svg>
       <div><h1>JR TOURNAMENT</h1><span class="mini" style="font-size:9px;">ADMIN PANEL</span></div>
     </div>
     <nav class="side-nav" id="sideNav">
@@ -343,6 +343,13 @@ tr:hover td{background:#f8fafc}
 
       <!-- HOME -->
       <div class="page" id="page-home">
+        <div class="card"><h3><i class="fa-solid fa-image"></i> ওয়েবসাইট লোগো</h3>
+          <img id="logoPreview" alt="বর্তমান লোগো" style="display:none;width:110px;height:110px;object-fit:contain;border-radius:18px;border:1px solid #cbd5e1;margin-bottom:10px;">
+          <p class="mini" id="logoEmpty">এখন ডিফল্ট লোগো চলছে।</p>
+          <input type="file" id="logoFile" accept="image/*" hidden onchange="uploadLogo(this)">
+          <button class="btn btn-b btn-block" onclick="$('logoFile').click()"><i class="fa-solid fa-upload"></i> ফোন থেকে লোগো আপলোড করুন</button>
+          <button class="btn btn-ghost btn-block" style="margin-top:8px;" onclick="removeLogo()">ডিফল্ট লোগোতে ফিরে যান</button>
+        </div>
         <div class="card"><h3><i class="fa-solid fa-house"></i> App Branding</h3>
           <div class="field"><label>App Name</label><input class="inp" id="cfgAppName"></div>
           <div class="field"><label>Notice Text</label><textarea class="inp" id="cfgNotice"></textarea></div>
@@ -1009,6 +1016,46 @@ function manualAdjust(){
     ['tx/'+key]:{uid:u.id,email,type:type==='credit'?'Manual Credit':'Manual Debit',method:'Admin',amount:amt,trx:'ADJ'+uid(),status:'Approved',ts:NOW()}})
     .then(()=>{logAction('Wallet',`${type} ${money(amt)} → ${email} (${reason})`);$('adjAmount').value='';$('adjReason').value='';toast('Adjustment applied','ok');});
 }
+
+function applyLogo(src){
+  const ok=/^data:image\/(png|webp|jpeg);base64,/.test(src||'');
+  document.querySelectorAll('svg.jr-logo').forEach(svg=>{
+    let img=svg.nextElementSibling&&svg.nextElementSibling.matches('img.jr-logo-img')?svg.nextElementSibling:null;
+    if(ok){
+      if(!img){img=document.createElement('img');img.className='jr-logo-img';img.alt='Logo';
+        const n=svg.getAttribute('width');img.style.cssText=`width:${n}px;height:${n}px;object-fit:contain;border-radius:12px;flex:none;`+(svg.style.margin?`display:block;margin:${svg.style.margin};`:'');
+        svg.after(img);}
+      img.src=src;
+    }else if(img){img.remove();}
+    svg.style.display=ok?'none':'';
+  });
+  let icon=document.querySelector('link[rel="icon"]');
+  if(!icon){icon=document.createElement('link');icon.rel='icon';document.head.appendChild(icon);}
+  icon.href=ok?src:'data:,';
+}
+function showLogoPreview(){
+  const p=$('logoPreview');
+  if(cfg.logo){p.src=cfg.logo;p.style.display='block';}else{p.removeAttribute('src');p.style.display='none';}
+  $('logoEmpty').style.display=cfg.logo?'none':'block';
+}
+function uploadLogo(input){
+  const file=input.files[0];input.value='';
+  if(!file)return;
+  if(!/^image\//.test(file.type)){toast('শুধু ছবি আপলোড করুন','err');return;}
+  const url=URL.createObjectURL(file), im=new Image();
+  im.onload=()=>{
+    // ছোট করে (সর্বোচ্চ 256px) ডাটাবেসে রাখা হয়
+    const k=Math.min(1,256/Math.max(im.width,im.height)), c=document.createElement('canvas');
+    c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    URL.revokeObjectURL(url);
+    saveCfgFields({logo:c.toDataURL('image/png')}).then(()=>{logAction('Config','Logo updated');toast('লোগো আপলোড হয়েছে','ok');});
+  };
+  im.onerror=()=>{URL.revokeObjectURL(url);toast('এই ছবিটা খোলা যাচ্ছে না','err');};
+  im.src=url;
+}
+function removeLogo(){write({'public/cfg/logo':null}).then(()=>toast('ডিফল্ট লোগো ফিরে এসেছে','ok'));}
+DB.ref('public/cfg/logo').on('value',s=>{if(s.val())cfg.logo=s.val();else delete cfg.logo;applyLogo(cfg.logo);showLogoPreview();});
 
 /* ============ HOME CONFIG ============ */
 function renderHome(){

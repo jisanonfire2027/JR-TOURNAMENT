@@ -524,7 +524,7 @@
     <div id="auth-screen" class="auth-screen">
         <div class="card-3d auth-box">
             <div style="display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:18px;">
-                <svg width="44" height="44" viewBox="0 0 64 64" fill="none">
+                <svg class="jr-logo" width="44" height="44" viewBox="0 0 64 64" fill="none">
                     <rect x="4" y="4" width="56" height="56" rx="16" fill="#2563EB"/>
                     <path d="M32 12L48 19V31C48 41.5 41.2 50.8 32 54C22.8 50.8 16 41.5 16 31V19L32 12Z" fill="#FFFFFF" fill-opacity="0.22"/>
                     <path d="M34 18L22 34H31L29 46L42 30H33L34 18Z" fill="#FACC15"/>
@@ -566,7 +566,7 @@
     <div class="app-shell" id="main-app">
         <header class="top-header">
             <div class="brand-wrap">
-                <svg width="40" height="40" viewBox="0 0 64 64" fill="none">
+                <svg class="jr-logo" width="40" height="40" viewBox="0 0 64 64" fill="none">
                     <defs>
                         <linearGradient id="hdrShield" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
                             <stop offset="0%" stop-color="#3B82F6"/>
@@ -1064,7 +1064,24 @@
             }).join('');
         }
 
+function applyLogo(src){
+  const ok=/^data:image\/(png|webp|jpeg);base64,/.test(src||'');
+  document.querySelectorAll('svg.jr-logo').forEach(svg=>{
+    let img=svg.nextElementSibling&&svg.nextElementSibling.matches('img.jr-logo-img')?svg.nextElementSibling:null;
+    if(ok){
+      if(!img){img=document.createElement('img');img.className='jr-logo-img';img.alt='Logo';
+        const n=svg.getAttribute('width');img.style.cssText=`width:${n}px;height:${n}px;object-fit:contain;border-radius:12px;flex:none;`+(svg.style.margin?`display:block;margin:${svg.style.margin};`:'');
+        svg.after(img);}
+      img.src=src;
+    }else if(img){img.remove();}
+    svg.style.display=ok?'none':'';
+  });
+  let icon=document.querySelector('link[rel="icon"]');
+  if(!icon){icon=document.createElement('link');icon.rel='icon';document.head.appendChild(icon);}
+  icon.href=ok?src:'data:,';
+}
         function syncApp() {
+            applyLogo(cfg.logo);
             document.getElementById('device-acc-count').textContent = localStorage.getItem('jr_accounts_made') || 0;
 
             const u = getCurrentUser();
