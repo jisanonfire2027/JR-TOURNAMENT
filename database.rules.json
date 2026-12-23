@@ -1,0 +1,93 @@
+{
+  "rules": {
+    "admins": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": false
+      }
+    },
+    "public": {
+      ".read": true,
+      ".write": "auth != null && root.child('admins/'+auth.uid).val() === true"
+    },
+    "matches": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('admins/'+auth.uid).val() === true",
+      "$mid": {
+        "joined": {
+          ".write": "auth != null && data.exists() && newData.val() === data.val() + 1 && !root.child('users/'+auth.uid).child('joinedMatches/'+$mid).exists() && newData.parent().parent().parent().child('users/'+auth.uid+'/joinedMatches/'+$mid).exists()"
+        }
+      }
+    },
+    "rooms": {
+      ".read": "auth != null && root.child('admins/'+auth.uid).val() === true",
+      ".write": "auth != null && root.child('admins/'+auth.uid).val() === true",
+      "$mid": {
+        ".read": "auth != null && root.child('users/'+auth.uid).child('joinedMatches/'+$mid).exists()"
+      }
+    },
+    "users": {
+      ".read": "auth != null && root.child('admins/'+auth.uid).val() === true",
+      ".write": "auth != null && root.child('admins/'+auth.uid).val() === true",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.child('balance').val() === 0 && newData.child('totalWon').val() === 0 && newData.child('totalKills').val() === 0 && newData.child('blocked').val() === false && newData.child('email').val() === auth.token.email && newData.child('name').isString() && newData.child('name').val().length <= 40 && !newData.child('joinedMatches').exists() && !newData.child('personalResults').exists() && !newData.child('lastOp').exists()",
+        "lastOp": {
+          ".write": "auth != null && auth.uid === $uid && data.parent().exists()"
+        },
+        "balance": {
+          ".write": "auth != null && auth.uid === $uid && data.exists() && root.child('users/'+auth.uid).child('blocked').val() !== true && newData.isNumber() && newData.val() >= 0 && ((newData.parent().child('lastOp/type').val() === 'deposit' && root.child('payments/'+newData.parent().child('lastOp/ref').val()).exists() && !root.child('payments/'+newData.parent().child('lastOp/ref').val()+'/usedBy').exists() && newData.parent().parent().parent().child('payments/'+newData.parent().child('lastOp/ref').val()+'/usedBy').val() === auth.uid && newData.val() === data.val() + root.child('payments/'+newData.parent().child('lastOp/ref').val()+'/amount').val()) || (newData.val() <= data.val() && ((newData.parent().child('lastOp/type').val() === 'join' && !data.parent().child('joinedMatches/'+newData.parent().child('lastOp/ref').val()).exists() && newData.parent().child('joinedMatches/'+newData.parent().child('lastOp/ref').val()).exists()) || (newData.parent().child('lastOp/type').val() === 'withdraw' && !root.child('tx/'+newData.parent().child('lastOp/ref').val()).exists() && newData.parent().parent().parent().child('tx/'+newData.parent().child('lastOp/ref').val()).exists()))))"
+        },
+        "joinedMatches": {
+          "$mid": {
+            ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.exists() && root.child('users/'+auth.uid).child('blocked').val() !== true && root.child('matches/'+$mid).exists() && (root.child('matches/'+$mid+'/status').val() === 'Registration Open' || root.child('matches/'+$mid+'/status').val() === 'Upcoming') && newData.parent().parent().parent().parent().child('matches/'+$mid+'/joined').val() === root.child('matches/'+$mid+'/joined').val() + 1 && newData.parent().parent().parent().parent().child('matches/'+$mid+'/joined').val() <= root.child('matches/'+$mid+'/total').val() && newData.parent().parent().child('lastOp/type').val() === 'join' && newData.parent().parent().child('lastOp/ref').val() === $mid && newData.parent().parent().child('balance').val() === root.child('users/'+auth.uid).child('balance').val() - root.child('matches/'+$mid+'/fee').val() && newData.child('fee').val() === root.child('matches/'+$mid+'/fee').val() && newData.child('id').val() === root.child('matches/'+$mid+'/id').val() && newData.child('title').val() === root.child('matches/'+$mid+'/title').val() && newData.child('uid').isString() && newData.child('uid').val().matches(/^[0-9]{6,14}$/)"
+          }
+        }
+      }
+    },
+    "tx": {
+      ".read": "auth != null && (root.child('admins/'+auth.uid).val() === true || (query.orderByChild === 'uid' && query.equalTo === auth.uid))",
+      ".indexOn": [
+        "uid"
+      ],
+      ".write": "auth != null && root.child('admins/'+auth.uid).val() === true",
+      "$id": {
+        ".write": "(auth != null && root.child('users/'+auth.uid).child('blocked').val() !== true && !root.child('payments/'+$id+'/usedBy').exists() && newData.parent().parent().child('payments/'+$id+'/usedBy').val() === auth.uid && (!data.exists() || (data.child('uid').val() === auth.uid && data.child('status').val() === 'Pending')) && newData.child('uid').val() === auth.uid && newData.child('email').val() === auth.token.email && newData.child('type').val() === 'Deposit' && newData.child('status').val() === 'Approved' && newData.child('trx').val() === $id && newData.child('amount').val() === root.child('payments/'+$id+'/amount').val() && newData.child('method').isString()) || (auth != null && !data.exists() && newData.child('uid').val() === auth.uid && newData.child('email').val() === auth.token.email && newData.child('status').val() === 'Pending' && newData.child('amount').isNumber() && newData.child('amount').val() > 0 && newData.child('method').isString() && newData.child('trx').isString() && root.child('users/'+auth.uid).child('blocked').val() !== true && ((newData.child('type').val() === 'Deposit' && newData.child('trx').val() === $id) || (newData.child('type').val() === 'Withdraw' && newData.parent().parent().child('users/'+auth.uid+'/lastOp/type').val() === 'withdraw' && newData.parent().parent().child('users/'+auth.uid+'/lastOp/ref').val() === $id && newData.parent().parent().child('users/'+auth.uid+'/balance').val() === root.child('users/'+auth.uid).child('balance').val() - newData.child('amount').val())))"
+      }
+    },
+    "paybots": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": false
+      }
+    },
+    "payments": {
+      ".read": "auth != null && root.child('admins/'+auth.uid).val() === true",
+      ".write": "auth != null && root.child('admins/'+auth.uid).val() === true",
+      "$trx": {
+        ".read": "auth != null",
+        ".write": "auth != null && root.child('paybots/'+auth.uid).val() === true && !data.exists() && newData.child('amount').isNumber() && newData.child('amount').val() > 0 && newData.child('method').isString() && !newData.child('usedBy').exists()",
+        "usedBy": {
+          ".write": "auth != null && data.parent().exists() && !data.exists() && newData.val() === auth.uid && newData.parent().parent().parent().child('users/'+auth.uid+'/lastOp/type').val() === 'deposit' && newData.parent().parent().parent().child('users/'+auth.uid+'/lastOp/ref').val() === $trx && newData.parent().parent().parent().child('users/'+auth.uid+'/balance').val() === root.child('users/'+auth.uid).child('balance').val() + data.parent().child('amount').val() && newData.parent().parent().parent().child('tx/'+$trx+'/status').val() === 'Approved' && newData.parent().parent().parent().child('tx/'+$trx+'/uid').val() === auth.uid"
+        }
+      }
+    },
+    "leaderboard": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('admins/'+auth.uid).val() === true"
+    },
+    "devices": {
+      ".read": "auth != null && root.child('admins/'+auth.uid).val() === true",
+      ".write": "auth != null && root.child('admins/'+auth.uid).val() === true",
+      "$dev": {
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && $dev.matches(/^dev_[a-z0-9]+$/)"
+        }
+      }
+    },
+    "logs": {
+      ".read": "auth != null && root.child('admins/'+auth.uid).val() === true",
+      ".write": "auth != null && root.child('admins/'+auth.uid).val() === true"
+    }
+  }
+}
