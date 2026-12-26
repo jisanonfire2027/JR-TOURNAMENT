@@ -1,4 +1,4 @@
-JR TOURNAMENT — Firebase + Render সেটআপ
+ROYAL GAMES BD — Firebase + Render সেটআপ
 
 ক) Firebase (console.firebase.google.com)
 1. Authentication > Sign-in method > Email/Password চালু করুন।
