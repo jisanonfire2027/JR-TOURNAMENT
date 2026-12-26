@@ -350,6 +350,22 @@ tr:hover td{background:#f8fafc}
           <button class="btn btn-b btn-block" onclick="$('logoFile').click()"><i class="fa-solid fa-upload"></i> ফোন থেকে লোগো আপলোড করুন</button>
           <button class="btn btn-ghost btn-block" style="margin-top:8px;" onclick="removeLogo()">ডিফল্ট লোগোতে ফিরে যান</button>
         </div>
+        <div class="card"><h3><i class="fa-solid fa-gift"></i> অফার পপ-আপ</h3>
+          <div class="field"><label>চালু / বন্ধ</label><select class="inp" id="popOn"><option value="0">বন্ধ</option><option value="1">চালু</option></select></div>
+          <div class="field"><label>শিরোনাম</label><input class="inp" id="popTitle" placeholder="আজকের অফার"></div>
+          <div class="field"><label>অফারগুলো (প্রতি লাইনে একটা)</label><textarea class="inp" id="popText" rows="5"></textarea></div>
+          <input type="hidden" id="popImage">
+          <input type="file" id="popFile" accept="image/*" hidden onchange="shrinkImage(this,900,d=>{$('popImage').value=d;showPopImage();toast('ছবি যোগ হয়েছে, Save দিন','ok');})">
+          <img id="popPreview" alt="" style="display:none;width:100%;max-height:180px;object-fit:cover;border-radius:12px;margin-bottom:8px;">
+          <button class="btn btn-ghost btn-block" onclick="$('popFile').click()"><i class="fa-solid fa-upload"></i> পপ-আপের ছবি আপলোড</button>
+          <button class="btn btn-ghost btn-block" style="margin-top:8px;" onclick="$('popImage').value='';showPopImage()">ছবি সরান</button>
+          <button class="btn btn-b btn-block" style="margin-top:8px;" onclick="savePopup()">Save পপ-আপ</button>
+        </div>
+        <div class="card"><h3><i class="fa-solid fa-bullhorn"></i> Withdraw নোটিশ বোর্ড</h3>
+          <p class="mini">Withdraw পেজের নিচে ইউজাররা এই লেখা দেখবে। খালি রেখে Save দিলে বোর্ড দেখাবে না।</p>
+          <div class="field"><textarea class="inp" id="cfgWdNotice" rows="5" maxlength="1000" placeholder="ইউজারদের যা বলতে চান লিখুন"></textarea></div>
+          <button class="btn btn-b btn-block" onclick="saveWdNotice()">Save নোটিশ</button>
+        </div>
         <div class="card"><h3><i class="fa-solid fa-house"></i> App Branding</h3>
           <div class="field"><label>App Name</label><input class="inp" id="cfgAppName"></div>
           <div class="field"><label>Notice Text</label><textarea class="inp" id="cfgNotice"></textarea></div>
@@ -358,6 +374,22 @@ tr:hover td{background:#f8fafc}
           <div class="field"><label>বিকাশ নম্বর (Send Money)</label><input class="inp" id="cfgBkash" inputmode="numeric" placeholder="01XXXXXXXXX"></div>
           <div class="field"><label>নগদ নম্বর (Send Money)</label><input class="inp" id="cfgNagad" inputmode="numeric" placeholder="01XXXXXXXXX"></div>
           <div class="field"><label>রকেট নম্বর (না থাকলে খালি রাখুন)</label><input class="inp" id="cfgRocket" inputmode="numeric" placeholder="01XXXXXXXXX"></div>
+          <div class="field"><label>উপায় নম্বর (Send Money)</label><input class="inp" id="cfgUpay" inputmode="numeric" placeholder="না থাকলে খালি রাখুন"></div>
+          <div class="field"><label>নগদ এজেন্ট নম্বর (Cash Out)</label><input class="inp" id="cfgNagadAgent" inputmode="numeric" placeholder="না থাকলে খালি রাখুন"></div>
+          <div class="field"><label>বিকাশ মার্চেন্ট নম্বর (Payment)</label><input class="inp" id="cfgBkashMer" inputmode="numeric" placeholder="না থাকলে খালি রাখুন"></div>
+          <div class="field"><label>পেমেন্ট লোগো আপলোড (ঐচ্ছিক)</label>
+            <input type="file" id="payLogoFile" accept="image/*" hidden onchange="uploadPayLogo(this)">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-ghost btn-sm" onclick="pickPayLogo('logobKash')">বিকাশ লোগো</button>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="pickPayLogo('logoNagad')">নগদ লোগো</button>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="pickPayLogo('logoRocket')">রকেট লোগো</button>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="pickPayLogo('logoUpay')">উপায় লোগো</button>
+            </div></div>
+          <div class="field" style="border:1.5px dashed #94a3b8;border-radius:12px;padding:12px;">
+            <label>bKash Merchant API Key <span style="font-weight:400;color:#64748b;">(ভবিষ্যতে বিকাশ পেমেন্ট গেটওয়ে চালুর জন্য — এখনো কার্যকর নয়)</span></label>
+            <input class="inp" id="cfgBkashApiKey" placeholder="bKash থেকে App Key পেলে এখানে বসান" autocomplete="off">
+            <p class="mini" style="margin-top:6px;">bKash Business/Merchant অ্যাকাউন্ট থেকে Payment Gateway API Key পেলে এখানে বসিয়ে Save করুন। এটি চালু হলে ইউজার সরাসরি bKash-এর নিজস্ব পেজে গিয়ে নিরাপদে পেমেন্ট করতে পারবে।</p>
+          </div>
           <div class="field"><label>পেমেন্ট নোট (ঐচ্ছিক)</label><textarea class="inp" id="cfgPayment"></textarea></div>
           <div class="field"><label>Rules Text</label><textarea class="inp" id="cfgRules"></textarea></div>
           <div class="field"><label>Custom CSS</label><textarea class="inp" id="cfgCSS" placeholder="/* custom css */"></textarea></div>
@@ -365,8 +397,9 @@ tr:hover td{background:#f8fafc}
           <button class="btn btn-b btn-block" onclick="saveHomeConfig()"><i class="fa-solid fa-floppy-disk"></i> Save Branding</button>
         </div>
         <div class="card"><h3><i class="fa-solid fa-images"></i> Banner Slider</h3>
-          <div class="field"><label>Banner Image URL</label><input class="inp" id="newBanner" placeholder="https://..."></div>
-          <button class="btn btn-b btn-sm" onclick="addBanner()"><i class="fa-solid fa-plus"></i> Add Banner</button>
+          <p class="mini" style="margin-bottom:8px;">চওড়া ছবি দিন (যেমন 1000×500)। সর্বোচ্চ ৬টি।</p>
+          <input type="file" id="bannerFile" accept="image/*" hidden onchange="addBanner(this)">
+          <button class="btn btn-b btn-block" onclick="$('bannerFile').click()"><i class="fa-solid fa-upload"></i> ফোন থেকে ব্যানার আপলোড করুন</button>
           <div id="bannerList" style="margin-top:12px;"></div>
         </div>
       </div>
@@ -390,6 +423,7 @@ tr:hover td{background:#f8fafc}
       <!-- RULES -->
       <div class="page" id="page-rules">
         <div class="card"><h3><i class="fa-solid fa-book-open"></i> Rules Management</h3>
+          <div class="field"><label>কোন ক্যাটাগরির রুলস?</label><select class="inp" id="rulesCat" onchange="renderRules()"></select></div>
           <div class="field"><label>Rules Content (one per line)</label><textarea class="inp" id="rulesInput" style="min-height:140px;"></textarea></div>
           <button class="btn btn-b btn-block" onclick="saveRules()"><i class="fa-solid fa-floppy-disk"></i> Save Rules</button>
         </div>
@@ -409,10 +443,23 @@ tr:hover td{background:#f8fafc}
       <!-- DEVELOPER -->
       <div class="page" id="page-developer">
         <div class="card" style="text-align:center;">
-          <svg width="70" height="70" viewBox="0 0 64 64" style="margin:0 auto 10px;"><rect x="6" y="6" width="52" height="52" rx="16" fill="#0F172A"/><path d="M24 24L16 32L24 40M40 24L48 32L40 40M35 20L29 44" stroke="#38BDF8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <h3 style="justify-content:center;">NEXTBUILD HUB (351)</h3>
-          <p class="mini">Official Platform Developer</p>
-          <a href="https://t.me/NextBuildHub" target="_blank" style="text-decoration:none;"><button class="btn btn-b" style="margin-top:12px;"><i class="fa-brands fa-telegram"></i> t.me/NextBuildHub</button></a>
+          <img id="devLogoPreview" alt="" style="width:70px;height:70px;border-radius:16px;object-fit:cover;margin:0 auto 10px;display:none;">
+          <svg id="devLogoDefault" width="70" height="70" viewBox="0 0 64 64" style="margin:0 auto 10px;"><rect x="6" y="6" width="52" height="52" rx="16" fill="#0F172A"/><path d="M24 24L16 32L24 40M40 24L48 32L40 40M35 20L29 44" stroke="#38BDF8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <input type="file" id="devLogoFile" accept="image/*" hidden onchange="uploadDevLogo(this)">
+          <div style="display:flex;gap:8px;justify-content:center;">
+            <button class="btn btn-ghost btn-sm" onclick="$('devLogoFile').click()"><i class="fa-solid fa-upload"></i> লোগো আপলোড</button>
+            <button class="btn btn-ghost btn-sm" onclick="removeDevLogo()"><i class="fa-solid fa-rotate-left"></i> ডিফল্ট লোগো</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="field"><label>নাম</label><input class="inp" id="devName" placeholder="NEXTBUILD HUB (NBH)"></div>
+        </div>
+        <div class="card">
+          <h3><i class="fa-solid fa-link"></i> সোশ্যাল / চ্যানেল লিঙ্ক</h3>
+          <p class="mini">ইউটিউব, ফেসবুক, টিকটক, টেলিগ্রাম — যত খুশি লিঙ্ক যোগ করুন। প্রতিটার জন্য ছবি (ঐচ্ছিক), নাম ও লিঙ্ক দিন।</p>
+          <div id="devLinksList"></div>
+          <button class="btn btn-ghost btn-block" onclick="addDevLinkRow()"><i class="fa-solid fa-plus"></i> নতুন লিঙ্ক যোগ করুন</button>
+          <button class="btn btn-b btn-block" style="margin-top:10px;" onclick="saveDeveloperInfo()"><i class="fa-solid fa-floppy-disk"></i> Save Developer Info</button>
         </div>
       </div>
 
@@ -496,7 +543,7 @@ const defaultCfg={
   banners:["https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=800&q=80"],
   paymentText:"bKash Personal: 01700-000000\nNagad Personal: 01800-000000\nRocket Personal: 01900-000000",
   rules:"১. ম্যাচে জয়েন করতে অবশ্যই সঠিক Free Fire UID দিতে হবে।\n২. ম্যাচ শুরুর ঠিক ১০ মিনিট আগে My Match পেজে Room ID ও Password দেওয়া হবে।",
-  customCSS:"", customJS:""
+  customCSS:"", customJS:"", devName:"NEXTBUILD HUB (NBH)", devLinks:[]
 };
 const defaultCategories={
   BR:{id:'BR',name:'BR RANKED',desc:'Full Map Survival',active:true,order:1,icon:'fa-crosshairs'},
@@ -535,7 +582,7 @@ async function startAdmin(){
   on(DB.ref('matches'),v=>{matches=list(v);});
   on(DB.ref('rooms'),v=>{rooms=v||{};});
   on(DB.ref('users'),v=>{users=Object.entries(v||{}).map(([id,u])=>({...u,id,
-    name:String(u.name||''),email:String(u.email||''),balance:num(u.balance),totalWon:num(u.totalWon),totalKills:num(u.totalKills),
+    name:String(u.name||''),email:String(u.email||''),balance:num(u.balance),winBalance:num(u.winBalance),totalWon:num(u.totalWon),totalKills:num(u.totalKills),
     joinedMatches:list(u.joinedMatches),matchesPlayed:list(u.joinedMatches).length}));});
   on(DB.ref('tx'),v=>{tx=Object.entries(v||{}).map(([id,t])=>({...t,id,amount:num(t.amount)})).sort((a,b)=>num(b.ts)-num(a.ts));});
   on(DB.ref('devices'),v=>{devices={};for(const k in v||{})devices[k]=Object.keys(v[k]);});
@@ -588,6 +635,7 @@ function renderPage(page){
   if(page==='leaderboard')renderLeaderboard();
   if(page==='rules')renderRules();
   if(page==='support')renderSupport();
+  if(page==='developer')renderDeveloper();
   if(page==='settings')renderSettings();
   if(page==='logs')renderLogs();
 }
@@ -686,15 +734,16 @@ function editUser(id){
   openModal(`<h3>Edit User</h3>
     <div class="field"><label>Name</label><input class="inp" id="euName" value="${esc(u.name)}"></div>
     <div class="field"><label>Email</label><input class="inp" id="euEmail" value="${esc(u.email)}" disabled></div>
+    <div class="field"><label>Winning Balance (তোলা যাবে)</label><input class="inp" id="euWin" type="number" value="${u.winBalance}"></div>
     <div class="field"><label>Balance (৳)</label><input class="inp" id="euBal" type="number" value="${u.balance}"></div>
     <div class="field"><label>Status</label><select class="inp" id="euBlocked"><option value="0" ${!u.blocked?'selected':''}>Active</option><option value="1" ${u.blocked?'selected':''}>Blocked</option></select></div>
     <div class="modal-foot"><button class="btn btn-ghost btn-block" onclick="closeModal()">Cancel</button><button class="btn btn-b btn-block" onclick="saveUserEdit('${id}')">Save</button></div>`);
 }
 function saveUserEdit(id){
   const u=users.find(x=>x.id===id); if(!u)return;
-  const name=$('euName').value.trim(), bal=+$('euBal').value, blocked=$('euBlocked').value==='1';
-  if(!name||!(bal>=0)){toast('সঠিক Name এবং Balance দিন','err');return;}
-  const up={['users/'+id+'/name']:name,['users/'+id+'/balance']:bal,['users/'+id+'/blocked']:blocked};
+  const win=+$('euWin').value, name=$('euName').value.trim(), bal=+$('euBal').value, blocked=$('euBlocked').value==='1';
+  if(!name||!(bal>=0)||!(win>=0)||win>bal){toast('সঠিক Name এবং Balance দিন','err');return;}
+  const up={['users/'+id+'/winBalance']:win,['users/'+id+'/name']:name,['users/'+id+'/balance']:bal,['users/'+id+'/blocked']:blocked};
   if(u.totalWon>0)up['leaderboard/'+id]={name,totalWon:u.totalWon};
   write(up).then(()=>{logAction('User',`Edited ${u.email}`);closeModal();toast('User updated','ok');});
 }
@@ -764,8 +813,11 @@ function openCategoryModal(id){
     <div class="field"><label>Category ID (short code)</label><input class="inp" id="catId" value="${c?esc(c.id):''}" ${c?'disabled':''} placeholder="e.g. BR"></div>
     <div class="field"><label>Name</label><input class="inp" id="catName" value="${c?esc(c.name):''}"></div>
     <div class="field"><label>Description</label><input class="inp" id="catDesc" value="${c?esc(c.desc||''):''}"></div>
-    <div class="field"><label>ছবির লিংক (Image URL)</label><input class="inp" id="catImage" type="url" value="${c?esc(c.image||''):''}" placeholder="https://i.ibb.co/.../photo.jpg" oninput="previewCatImage()">
-      <img id="catPreview" alt="" style="display:none;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:12px;margin-top:8px;" onload="this.style.display='block'" onerror="this.style.display='none'"></div>
+    <div class="field"><label>ক্যাটাগরি ব্যানার</label><input type="hidden" id="catImage" value="${c?esc(c.image||''):''}">
+      <input type="file" id="catFile" accept="image/*" hidden onchange="pickCatImage(this)">
+      <button type="button" class="btn btn-b btn-block" onclick="$('catFile').click()"><i class="fa-solid fa-upload"></i> ছবি আপলোড করুন</button>
+      <img id="catPreview" alt="" style="display:none;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:12px;margin-top:8px;">
+      <button type="button" class="btn btn-ghost btn-block" style="margin-top:8px;" onclick="$('catImage').value='';previewCatImage()">ছবি সরান</button></div>
     <div class="row">
       <div class="field"><label>Order</label><input class="inp" id="catOrder" type="number" value="${c?c.order||0:0}"></div>
       <div class="field"><label>Status</label><select class="inp" id="catActive"><option value="1" ${!c||c.active?'selected':''}>Active</option><option value="0" ${c&&!c.active?'selected':''}>Inactive</option></select></div>
@@ -773,11 +825,26 @@ function openCategoryModal(id){
     <div class="modal-foot"><button class="btn btn-ghost btn-block" onclick="closeModal()">Cancel</button><button class="btn btn-b btn-block" onclick="saveCategory('${c?esc(c.id):''}')">Save</button></div>`);
   previewCatImage();
 }
-function previewCatImage(){const v=$('catImage').value.trim(),p=$('catPreview');if(/^https?:\/\//i.test(v))p.src=v;else{p.removeAttribute('src');p.style.display='none';}}
+function previewCatImage(){const v=$('catImage').value,p=$('catPreview');if(v){p.src=v;p.style.display='block';}else{p.removeAttribute('src');p.style.display='none';}}
+function pickCatImage(input){shrinkImage(input,720,d=>{$('catImage').value=d;previewCatImage();toast('ছবি যোগ হয়েছে, এবার Save দিন','ok');});}
+// ছবি ছোট করে ডাটাবেসে রাখার উপযোগী করা
+function shrinkImage(input,max,done){
+  const file=input.files[0];input.value='';
+  if(!file)return;
+  if(!/^image\//.test(file.type)){toast('শুধু ছবি আপলোড করুন','err');return;}
+  const url=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{
+    const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');
+    c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));
+    const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);
+    URL.revokeObjectURL(url);done(c.toDataURL('image/jpeg',0.8));
+  };
+  im.onerror=()=>{URL.revokeObjectURL(url);toast('এই ছবিটা খোলা যাচ্ছে না','err');};
+  im.src=url;
+}
 function saveCategory(id){
   const name=$('catName').value.trim(); if(!name){toast('Name দিন','err');return;}
   const image=$('catImage').value.trim();
-  if(image&&!/^https?:\/\//i.test(image)){toast('ছবির লিংক https:// দিয়ে শুরু হতে হবে','err');return;}
   const data={name,image,desc:$('catDesc').value.trim(),order:+$('catOrder').value||0,active:$('catActive').value==='1'};
   const cid=id||($('catId').value.trim()||name.slice(0,4)).toUpperCase().replace(/[^A-Z0-9_-]/g,'');
   if(!cid){toast('Category ID দিন (ইংরেজিতে)','err');return;}
@@ -814,7 +881,7 @@ function openMatchModal(id){
     <div class="field"><label>Title</label><input class="inp" id="mTitle" value="${m?esc(m.title):''}"></div>
     <div class="row">
       <div class="field"><label>Category</label><select class="inp" id="mCat">${categories.map(c=>`<option value="${c.id}" ${m?.cat===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div>
-      <div class="field"><label>Time</label><input class="inp" id="mTime" value="${m?esc(m.time):''}" placeholder="08:30 PM"></div>
+      <div class="field"><label>শুরুর তারিখ ও সময়</label><input class="inp" id="mStart" type="datetime-local" value="${m&&m.startAt?localInput(m.startAt):''}"></div>
     </div>
     <div class="row">
       <div class="field"><label>Entry Fee</label><input class="inp" id="mFee" type="number" value="${m?m.fee:20}"></div>
@@ -826,15 +893,21 @@ function openMatchModal(id){
     </div>
     <div class="row">
       <div class="field"><label>Map</label><input class="inp" id="mMap" value="${m?esc(m.map||''):'Bermuda'}"></div>
-      <div class="field"><label>Type</label><input class="inp" id="mType" value="${m?esc(m.type||''):'Solo'}"></div>
+      <div class="field"><label>Entry Type</label><input class="inp" id="mType" list="typeList" value="${m?esc(m.type||''):'Solo'}"><datalist id="typeList"><option>Solo</option><option>Duo</option><option>Squad</option></datalist></div>
     </div>
+    <div class="field"><label>Version</label><input class="inp" id="mVersion" value="${m?esc(m.version||'MOBILE'):'MOBILE'}"></div>
+    <div class="field"><label>Total Prize Details (প্রতি লাইনে একটা)</label><textarea class="inp" id="mPrizeInfo" rows="4" placeholder="Winner: 200 TK&#10;2nd: 100 TK">${m?esc(m.prizeDetails||''):''}</textarea></div>
     <div class="field"><label>Status</label><select class="inp" id="mStatus">${['Upcoming','Registration Open','Slot Full','Live','Completed','Cancelled'].map(s=>`<option ${m?.status===s?'selected':''}>${s}</option>`).join('')}</select></div>
     <div class="modal-foot"><button class="btn btn-ghost btn-block" onclick="closeModal()">Cancel</button><button class="btn btn-b btn-block" onclick="saveMatch(${m?m.id:'null'})">Save</button></div>`);
 }
+function localInput(ms){const d=new Date(ms);return new Date(ms-d.getTimezoneOffset()*60000).toISOString().slice(0,16);}
+function matchTime(ms){const d=new Date(ms),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} at ${p(d.getHours()%12||12)}:${p(d.getMinutes())} ${d.getHours()<12?'AM':'PM'}`;}
 function saveMatch(id){
+  const startAt=$('mStart').value?new Date($('mStart').value).getTime():0;
+  const old=id?cfg.matches.find(x=>x.id===id):null;
   const title=$('mTitle').value.trim(); if(!title){toast('Title দরকার','err');return;}
   const data={
-    title,cat:$('mCat').value,time:$('mTime').value,fee:+$('mFee').value,prize:+$('mPrize').value,
+    title,cat:$('mCat').value,time:startAt?matchTime(startAt):(old?.time||''),startAt:startAt||null,version:$('mVersion').value.trim(),prizeDetails:$('mPrizeInfo').value.trim(),fee:+$('mFee').value,prize:+$('mPrize').value,
     perKill:+$('mPerKill').value,total:+$('mTotal').value,status:$('mStatus').value,
     map:$('mMap').value.trim(),type:$('mType').value.trim()
   };
@@ -937,12 +1010,14 @@ async function publishResults(matchId){
   const up={};let totalPaid=0;
   snapshot.forEach(({u,kills,amount,type})=>{
     const win=type==='profit'&&amount>0, rid=DB.ref('tx').push().key;
-    if(win){up[`users/${u.id}/balance`]=inc(amount);up[`users/${u.id}/totalWon`]=inc(amount);up[`leaderboard/${u.id}`]={name:u.name,totalWon:u.totalWon+amount};totalPaid+=amount;}
+    if(win){up[`users/${u.id}/balance`]=inc(amount);up[`users/${u.id}/winBalance`]=inc(amount);up[`users/${u.id}/totalWon`]=inc(amount);up[`leaderboard/${u.id}`]={name:u.name,totalWon:u.totalWon+amount};totalPaid+=amount;}
     up[`users/${u.id}/totalKills`]=inc(kills);
     up[`users/${u.id}/personalResults/${rid}`]={title:m.title,kills,netAmount:type==='profit'?amount:-amount,type,ts:NOW()};
     if(win)up['tx/'+rid]={uid:u.id,email:u.email,type:'Prize',method:'Match Profit',amount,trx:'MATCH'+matchId,status:'Approved',ts:NOW()};
   });
   up[`matches/${matchId}/status`]='Completed';
+  up[`matches/${matchId}/resultAt`]=NOW();
+  up[`matches/${matchId}/results`]=snapshot.map(({u,kills,amount,type})=>({name:u.name,kills,amount:type==='profit'?amount:0}));
   try{await write(up);}catch(e){await DB.ref(`matches/${matchId}/resultSettled`).set(null);return;}
   logAction('Result',`Published results for "${m.title}" — ${snapshot.length} players, ৳${totalPaid}`);
   closeModal();toast(`✅ ${snapshot.length} players settled. Total: ৳${totalPaid}`,'ok');
@@ -967,7 +1042,9 @@ async function settle(id,status,refund,label){
   const t=tx.find(x=>x.id===id);if(!t||t.status!=='Pending')return;
   const r=await DB.ref(`tx/${id}/status`).transaction(v=>v===null?null:(v==='Pending'?status:undefined));
   if(!r.committed||r.snapshot.val()!==status)return;
-  if(refund)await write({['users/'+t.uid+'/balance']:inc(t.amount)});
+  if(refund){const back={['users/'+t.uid+'/balance']:inc(t.amount)};
+    if(t.type==='Withdraw')back['users/'+t.uid+'/winBalance']=inc(t.amount);
+    await write(back);}
   logAction(t.type,`${label} ${money(t.amount)} for ${t.email}`);toast(label,status==='Approved'?'ok':'err');
 }
 function approveDeposit(id){settle(id,'Approved',true,'Deposit approved');}
@@ -1013,6 +1090,7 @@ function manualAdjust(){
   if(type==='debit'&&u.balance<amt){toast('Insufficient balance','err');return;}
   const key=DB.ref('tx').push().key;
   write({['users/'+u.id+'/balance']:inc(type==='credit'?amt:-amt),
+    ...(type==='credit'?{}:{['users/'+u.id+'/winBalance']:Math.max(0,Math.min(u.winBalance,u.balance-amt))}),
     ['tx/'+key]:{uid:u.id,email,type:type==='credit'?'Manual Credit':'Manual Debit',method:'Admin',amount:amt,trx:'ADJ'+uid(),status:'Approved',ts:NOW()}})
     .then(()=>{logAction('Wallet',`${type} ${money(amt)} → ${email} (${reason})`);$('adjAmount').value='';$('adjReason').value='';toast('Adjustment applied','ok');});
 }
@@ -1063,21 +1141,70 @@ function renderHome(){
   $('cfgNotice').value=cfg.notice||'';
   $('cfgShopUrl').value=cfg.shopUrl||'';
   $('cfgShopActive').value=cfg.shopActive?'1':'0';
+  $('cfgBkashApiKey').value=cfg.bkashApiKey||'';
   $('cfgPayment').value=/000000/.test(cfg.paymentText||'')?'':(cfg.paymentText||'');
-  $('cfgBkash').value=cfg.payBkash||'';$('cfgNagad').value=cfg.payNagad||'';$('cfgRocket').value=cfg.payRocket||'';
+  $('cfgBkash').value=cfg.payBkash||'';$('cfgNagad').value=cfg.payNagad||'';$('cfgRocket').value=cfg.payRocket||'';$('cfgUpay').value=cfg.payUpay||'';$('cfgNagadAgent').value=cfg.payNagadAgent||'';$('cfgBkashMer').value=cfg.payBkashMerchant||'';
   $('cfgRules').value=cfg.rules||'';
+  const p=cfg.popup||{};$('popOn').value=p.on?'1':'0';$('popTitle').value=p.title||'';$('popText').value=p.text||'';$('popImage').value=p.image||'';showPopImage();
+  $('cfgWdNotice').value=cfg.wdNotice||'';
   $('cfgCSS').value=cfg.customCSS||'';
   $('cfgJS').value=cfg.customJS||'';
-  $('bannerList').innerHTML=(cfg.banners||[]).map((b,i)=>`<div class="kv"><span class="mini" style="max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(b)}</span><button class="btn btn-r btn-sm" onclick="removeBanner(${i})"><i class="fa-solid fa-trash"></i></button></div>`).join('')||'<div class="empty">No banners</div>';
+  $('bannerList').innerHTML=(cfg.banners||[]).map((b,i)=>`<div class="kv"><img src="${esc(b)}" alt="Banner ${i+1}" style="width:140px;height:70px;object-fit:cover;border-radius:10px;"><button class="btn btn-r btn-sm" onclick="removeBanner(${i})"><i class="fa-solid fa-trash"></i></button></div>`).join('')||'<div class="empty">No banners</div>';
 }
+function showPopImage(){const v=$('popImage').value,p=$('popPreview');if(v){p.src=v;p.style.display='block';}else{p.removeAttribute('src');p.style.display='none';}}
+function saveWdNotice(){
+  const wdNotice=$('cfgWdNotice').value.trim();
+  cfg.wdNotice=wdNotice;saveCfgFields({wdNotice}).then(()=>{logAction('Config','Withdraw notice updated');toast('নোটিশ সেভ হয়েছে','ok');});
+}
+function savePopup(){
+  const popup={on:$('popOn').value==='1',title:$('popTitle').value.trim(),text:$('popText').value.trim(),image:$('popImage').value};
+  cfg.popup=popup;write({'public/cfg/popup':popup}).then(()=>{logAction('Config','Popup updated');toast('পপ-আপ সেভ হয়েছে','ok');});
+}
+let payLogoKey='';
+let devLinksDraft = [];
+function renderDeveloper(){
+  $('devName').value = cfg.devName || '';
+  const ok = /^data:image\/(png|webp|jpeg);base64,/.test(cfg.devLogo || '');
+  $('devLogoPreview').style.display = ok ? 'block' : 'none';
+  $('devLogoDefault').style.display = ok ? 'none' : 'block';
+  if (ok) $('devLogoPreview').src = cfg.devLogo;
+  devLinksDraft = (cfg.devLinks || []).map(l => ({...l}));
+  renderDevLinksList();
+}
+function renderDevLinksList(){
+  $('devLinksList').innerHTML = devLinksDraft.map((l,i) => `
+    <div class="kv" style="flex-wrap:wrap;align-items:center;gap:8px;">
+      <img src="${l.image ? esc(l.image) : ''}" alt="" style="width:40px;height:40px;border-radius:8px;object-fit:cover;background:#f1f5f9;${l.image?'':'display:none;'}" id="devLinkImg${i}">
+      <input type="file" accept="image/*" hidden id="devLinkFile${i}" onchange="uploadDevLinkImage(${i},this)">
+      <button type="button" class="btn btn-ghost btn-sm" onclick="$('devLinkFile${i}').click()"><i class="fa-solid fa-image"></i></button>
+      <input class="inp" style="flex:1;min-width:110px;" placeholder="নাম (যেমন: YouTube)" value="${esc(l.title||'')}" oninput="devLinksDraft[${i}].title=this.value">
+      <input class="inp" style="flex:2;min-width:160px;" placeholder="https://..." value="${esc(l.url||'')}" oninput="devLinksDraft[${i}].url=this.value">
+      <button type="button" class="btn btn-r btn-sm" onclick="removeDevLinkRow(${i})"><i class="fa-solid fa-trash"></i></button>
+    </div>`).join('') || '<div class="empty">এখনো কোনো লিঙ্ক যোগ হয়নি</div>';
+}
+function addDevLinkRow(){ devLinksDraft.push({image:'',title:'',url:''}); renderDevLinksList(); }
+function removeDevLinkRow(i){ devLinksDraft.splice(i,1); renderDevLinksList(); }
+function uploadDevLinkImage(i,input){ shrinkImage(input,160,d=>{ devLinksDraft[i].image=d; renderDevLinksList(); }); }
+function saveDeveloperInfo(){
+  const devName = $('devName').value.trim() || 'NEXTBUILD HUB (NBH)';
+  const devLinks = devLinksDraft.filter(l => (l.title||'').trim() || (l.url||'').trim());
+  cfg.devName = devName; cfg.devLinks = devLinks;
+  saveCfgFields({devName, devLinks}).then(()=>{logAction('Config','Developer info updated');toast('Developer Info সেভ হয়েছে','ok');});
+}
+function uploadDevLogo(input){ shrinkImage(input,200,d=>{ cfg.devLogo=d; saveCfgFields({devLogo:d}).then(()=>{renderDeveloper();toast('লোগো আপলোড হয়েছে','ok');}); }); }
+function removeDevLogo(){ cfg.devLogo=null; write({'public/cfg/devLogo':null}).then(()=>{renderDeveloper();toast('ডিফল্ট লোগো ফিরে এসেছে','ok');}); }
+
+function pickPayLogo(k){payLogoKey=k;$('payLogoFile').click();}
+function uploadPayLogo(input){shrinkImage(input,160,d=>{cfg[payLogoKey]=d;saveCfgFields({[payLogoKey]:d}).then(()=>toast('লোগো আপলোড হয়েছে','ok'));});}
 function saveHomeConfig(){
-  const pay={payBkash:$('cfgBkash').value.replace(/[\s-]/g,''),payNagad:$('cfgNagad').value.replace(/[\s-]/g,''),payRocket:$('cfgRocket').value.replace(/[\s-]/g,'')};
+  const pay={payBkash:$('cfgBkash').value.replace(/[\s-]/g,''),payNagad:$('cfgNagad').value.replace(/[\s-]/g,''),payRocket:$('cfgRocket').value.replace(/[\s-]/g,''),payUpay:$('cfgUpay').value.replace(/[\s-]/g,''),payNagadAgent:$('cfgNagadAgent').value.replace(/[\s-]/g,''),payBkashMerchant:$('cfgBkashMer').value.replace(/[\s-]/g,'')};
   if(Object.values(pay).some(v=>v&&!/^01\d{9,10}$/.test(v))){toast('নম্বরটি ঠিক নেই (01XXXXXXXXX, ইংরেজি সংখ্যায়)','err');return;}
   Object.assign(cfg,pay);
   cfg.appName=$('cfgAppName').value.trim()||cfg.appName;
   cfg.notice=$('cfgNotice').value.trim();
   cfg.shopUrl=$('cfgShopUrl').value.trim();
   cfg.shopActive=$('cfgShopActive').value==='1';
+  cfg.bkashApiKey=$('cfgBkashApiKey').value.trim();
   cfg.paymentText=$('cfgPayment').value;
   cfg.rules=$('cfgRules').value;
   cfg.customCSS=$('cfgCSS').value;
@@ -1085,9 +1212,12 @@ function saveHomeConfig(){
   const {matches:_,...plain}=cfg;
   write({'public/cfg':plain}).then(()=>{logAction('Config','Home branding updated');toast('Branding saved','ok');});
 }
-function addBanner(){
-  const url=$('newBanner').value.trim();if(!url){toast('URL দিন','err');return;}
-  cfg.banners=[...(cfg.banners||[]),url];saveCfgFields({banners:cfg.banners}).then(()=>{$('newBanner').value='';renderHome();toast('Banner added','ok');});
+function addBanner(input){
+  if((cfg.banners||[]).length>=6){input.value='';toast('সর্বোচ্চ ৬টি ব্যানার। আগে একটা মুছুন।','err');return;}
+  shrinkImage(input,1000,d=>{
+    cfg.banners=[...(cfg.banners||[]),d];
+    saveCfgFields({banners:cfg.banners}).then(()=>{renderHome();logAction('Config','Banner added');toast('ব্যানার আপলোড হয়েছে','ok');});
+  });
 }
 function removeBanner(i){cfg.banners.splice(i,1);saveCfgFields({banners:cfg.banners}).then(()=>{renderHome();toast('Banner removed','ok');});}
 
@@ -1108,8 +1238,17 @@ function renderLeaderboard(){
 }
 
 /* ============ RULES ============ */
-function renderRules(){$('rulesInput').value=cfg.rules||'';}
-function saveRules(){cfg.rules=$('rulesInput').value;saveCfgFields({rules:cfg.rules}).then(()=>{logAction('Rules','Rules updated');toast('Rules saved','ok');});}
+function renderRules(){
+  const sel=$('rulesCat'),cur=sel.value;
+  sel.innerHTML='<option value="">সাধারণ রুলস (সবার জন্য)</option>'+categories.filter(c=>c.id!=='ALL').map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+  sel.value=cur;if(sel.selectedIndex<0)sel.value='';
+  $('rulesInput').value=sel.value?(categories.find(c=>c.id===sel.value).rules||''):(cfg.rules||'');
+}
+function saveRules(){
+  const id=$('rulesCat').value,text=$('rulesInput').value;
+  if(!id)cfg.rules=text;
+  write(id?{['public/categories/'+id+'/rules']:text}:{'public/cfg/rules':text}).then(()=>{logAction('Rules','Rules updated '+id);toast('Rules saved','ok');});
+}
 
 /* ============ SUPPORT ============ */
 function renderSupport(){

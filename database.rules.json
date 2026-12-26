@@ -31,18 +31,60 @@
       ".write": "auth != null && root.child('admins/'+auth.uid).val() === true",
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
-        ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.child('balance').val() === 0 && newData.child('totalWon').val() === 0 && newData.child('totalKills').val() === 0 && newData.child('blocked').val() === false && newData.child('email').val() === auth.token.email && newData.child('name').isString() && newData.child('name').val().length <= 40 && !newData.child('joinedMatches').exists() && !newData.child('personalResults').exists() && !newData.child('lastOp').exists()",
+        ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.child('balance').val() === 0 && newData.child('totalWon').val() === 0 && newData.child('totalKills').val() === 0 && newData.child('blocked').val() === false && newData.child('email').val() === auth.token.email && newData.child('name').isString() && newData.child('name').val().length <= 40 && newData.child('whatsapp').isString() && newData.child('whatsapp').val().matches(/^01[0-9]{9}$/) && newData.child('username').isString() && newData.child('username').val().matches(/^[a-z0-9_]{3,20}$/) && !newData.child('joinedMatches').exists() && !newData.child('personalResults').exists() && !newData.child('lastOp').exists() && (!newData.child('winBalance').exists() || newData.child('winBalance').val() === 0)",
         "lastOp": {
           ".write": "auth != null && auth.uid === $uid && data.parent().exists()"
         },
         "balance": {
           ".write": "auth != null && auth.uid === $uid && data.exists() && root.child('users/'+auth.uid).child('blocked').val() !== true && newData.isNumber() && newData.val() >= 0 && ((newData.parent().child('lastOp/type').val() === 'deposit' && root.child('payments/'+newData.parent().child('lastOp/ref').val()).exists() && !root.child('payments/'+newData.parent().child('lastOp/ref').val()+'/usedBy').exists() && newData.parent().parent().parent().child('payments/'+newData.parent().child('lastOp/ref').val()+'/usedBy').val() === auth.uid && newData.val() === data.val() + root.child('payments/'+newData.parent().child('lastOp/ref').val()+'/amount').val()) || (newData.val() <= data.val() && ((newData.parent().child('lastOp/type').val() === 'join' && !data.parent().child('joinedMatches/'+newData.parent().child('lastOp/ref').val()).exists() && newData.parent().child('joinedMatches/'+newData.parent().child('lastOp/ref').val()).exists()) || (newData.parent().child('lastOp/type').val() === 'withdraw' && !root.child('tx/'+newData.parent().child('lastOp/ref').val()).exists() && newData.parent().parent().parent().child('tx/'+newData.parent().child('lastOp/ref').val()).exists()))))"
         },
+        "winBalance": {
+          ".write": "auth != null && auth.uid === $uid && data.parent().exists() && newData.isNumber() && newData.val() >= 0 && newData.val() <= (data.exists() ? data.val() : 0) && ((newData.parent().child('lastOp/type').val() === 'join' && !data.parent().child('joinedMatches/'+newData.parent().child('lastOp/ref').val()).exists() && newData.parent().child('joinedMatches/'+newData.parent().child('lastOp/ref').val()).exists()) || (newData.parent().child('lastOp/type').val() === 'withdraw' && !root.child('tx/'+newData.parent().child('lastOp/ref').val()).exists() && newData.parent().parent().parent().child('tx/'+newData.parent().child('lastOp/ref').val()).exists()))"
+        },
+        "whatsapp": {
+          ".write": "auth != null && auth.uid === $uid && data.parent().exists() && root.child('users/'+auth.uid).child('blocked').val() !== true && newData.isString() && newData.val().matches(/^01[0-9]{9}$/)"
+        },
+        "username": {
+          ".write": "auth != null && auth.uid === $uid && data.parent().exists() && root.child('users/'+auth.uid).child('blocked').val() !== true && newData.isString() && newData.val().matches(/^[a-z0-9_]{3,20}$/)"
+        },
+        "name": {
+          ".write": "auth != null && auth.uid === $uid && data.parent().exists() && root.child('users/'+auth.uid).child('blocked').val() !== true && newData.isString() && newData.val().length >= 1 && newData.val().length <= 40"
+        },
+        "email": {
+          ".write": "auth != null && auth.uid === $uid && data.parent().exists() && root.child('users/'+auth.uid).child('blocked').val() !== true && newData.val() === auth.token.email"
+        },
+        "photo": {
+          ".write": "auth != null && auth.uid === $uid && data.parent().exists() && root.child('users/'+auth.uid).child('blocked').val() !== true && (newData.val() === null || (newData.isString() && newData.val().matches(/^data:image\\/(png|jpeg|webp);base64,.+$/) && newData.val().length <= 200000))"
+        },
         "joinedMatches": {
           "$mid": {
-            ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.exists() && root.child('users/'+auth.uid).child('blocked').val() !== true && root.child('matches/'+$mid).exists() && (root.child('matches/'+$mid+'/status').val() === 'Registration Open' || root.child('matches/'+$mid+'/status').val() === 'Upcoming') && newData.parent().parent().parent().parent().child('matches/'+$mid+'/joined').val() === root.child('matches/'+$mid+'/joined').val() + 1 && newData.parent().parent().parent().parent().child('matches/'+$mid+'/joined').val() <= root.child('matches/'+$mid+'/total').val() && newData.parent().parent().child('lastOp/type').val() === 'join' && newData.parent().parent().child('lastOp/ref').val() === $mid && newData.parent().parent().child('balance').val() === root.child('users/'+auth.uid).child('balance').val() - root.child('matches/'+$mid+'/fee').val() && newData.child('fee').val() === root.child('matches/'+$mid+'/fee').val() && newData.child('id').val() === root.child('matches/'+$mid+'/id').val() && newData.child('title').val() === root.child('matches/'+$mid+'/title').val() && newData.child('uid').isString() && newData.child('uid').val().matches(/^[0-9]{6,14}$/)"
+            ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.exists() && root.child('users/'+auth.uid).child('blocked').val() !== true && root.child('matches/'+$mid).exists() && (root.child('matches/'+$mid+'/status').val() === 'Registration Open' || root.child('matches/'+$mid+'/status').val() === 'Upcoming') && newData.parent().parent().parent().parent().child('matches/'+$mid+'/joined').val() === root.child('matches/'+$mid+'/joined').val() + 1 && newData.parent().parent().parent().parent().child('matches/'+$mid+'/joined').val() <= root.child('matches/'+$mid+'/total').val() && newData.parent().parent().child('lastOp/type').val() === 'join' && newData.parent().parent().child('lastOp/ref').val() === $mid && newData.parent().parent().child('balance').val() === root.child('users/'+auth.uid).child('balance').val() - root.child('matches/'+$mid+'/fee').val() && newData.parent().parent().child('winBalance').exists() && ((newData.parent().parent().child('winBalance').val() === (root.child('users/'+auth.uid).child('winBalance').exists() ? root.child('users/'+auth.uid).child('winBalance').val() : 0) && (root.child('users/'+auth.uid).child('winBalance').exists() ? root.child('users/'+auth.uid).child('winBalance').val() : 0) <= newData.parent().parent().child('balance').val()) || ((root.child('users/'+auth.uid).child('winBalance').exists() ? root.child('users/'+auth.uid).child('winBalance').val() : 0) > newData.parent().parent().child('balance').val() && newData.parent().parent().child('winBalance').val() === newData.parent().parent().child('balance').val())) && newData.child('fee').val() === root.child('matches/'+$mid+'/fee').val() && newData.child('id').val() === root.child('matches/'+$mid+'/id').val() && newData.child('title').val() === root.child('matches/'+$mid+'/title').val() && newData.child('uid').isString() && newData.child('uid').val().matches(/^[0-9]{6,14}$/)"
           }
         }
+      }
+    },
+    "usernames": {
+      ".read": false,
+      ".write": false,
+      "$uname": {
+        ".read": true,
+        ".write": "auth != null && (!data.exists() || data.val() === auth.uid) && (newData.val() === auth.uid || newData.val() === null)"
+      }
+    },
+    "phones": {
+      ".read": false,
+      ".write": false,
+      "$wa": {
+        ".read": true,
+        ".write": "auth != null && (!data.exists() || data.val() === auth.uid) && (newData.val() === auth.uid || newData.val() === null)"
+      }
+    },
+    "uidEmail": {
+      ".read": false,
+      ".write": false,
+      "$uid": {
+        ".read": true,
+        ".write": "auth != null && auth.uid === $uid && newData.val() === auth.token.email"
       }
     },
     "tx": {
@@ -52,7 +94,7 @@
       ],
       ".write": "auth != null && root.child('admins/'+auth.uid).val() === true",
       "$id": {
-        ".write": "(auth != null && root.child('users/'+auth.uid).child('blocked').val() !== true && !root.child('payments/'+$id+'/usedBy').exists() && newData.parent().parent().child('payments/'+$id+'/usedBy').val() === auth.uid && (!data.exists() || (data.child('uid').val() === auth.uid && data.child('status').val() === 'Pending')) && newData.child('uid').val() === auth.uid && newData.child('email').val() === auth.token.email && newData.child('type').val() === 'Deposit' && newData.child('status').val() === 'Approved' && newData.child('trx').val() === $id && newData.child('amount').val() === root.child('payments/'+$id+'/amount').val() && newData.child('method').isString()) || (auth != null && !data.exists() && newData.child('uid').val() === auth.uid && newData.child('email').val() === auth.token.email && newData.child('status').val() === 'Pending' && newData.child('amount').isNumber() && newData.child('amount').val() > 0 && newData.child('method').isString() && newData.child('trx').isString() && root.child('users/'+auth.uid).child('blocked').val() !== true && ((newData.child('type').val() === 'Deposit' && newData.child('trx').val() === $id) || (newData.child('type').val() === 'Withdraw' && newData.parent().parent().child('users/'+auth.uid+'/lastOp/type').val() === 'withdraw' && newData.parent().parent().child('users/'+auth.uid+'/lastOp/ref').val() === $id && newData.parent().parent().child('users/'+auth.uid+'/balance').val() === root.child('users/'+auth.uid).child('balance').val() - newData.child('amount').val())))"
+        ".write": "(auth != null && root.child('users/'+auth.uid).child('blocked').val() !== true && !root.child('payments/'+$id+'/usedBy').exists() && newData.parent().parent().child('payments/'+$id+'/usedBy').val() === auth.uid && (!data.exists() || (data.child('uid').val() === auth.uid && data.child('status').val() === 'Pending')) && newData.child('uid').val() === auth.uid && newData.child('email').val() === auth.token.email && newData.child('type').val() === 'Deposit' && newData.child('status').val() === 'Approved' && newData.child('trx').val() === $id && newData.child('amount').val() === root.child('payments/'+$id+'/amount').val() && newData.child('method').isString()) || (auth != null && !data.exists() && newData.child('uid').val() === auth.uid && newData.child('email').val() === auth.token.email && newData.child('status').val() === 'Pending' && newData.child('amount').isNumber() && newData.child('amount').val() > 0 && newData.child('method').isString() && newData.child('trx').isString() && root.child('users/'+auth.uid).child('blocked').val() !== true && ((newData.child('type').val() === 'Deposit' && newData.child('trx').val() === $id) || (newData.child('type').val() === 'Withdraw' && newData.parent().parent().child('users/'+auth.uid+'/lastOp/type').val() === 'withdraw' && newData.parent().parent().child('users/'+auth.uid+'/lastOp/ref').val() === $id && newData.parent().parent().child('users/'+auth.uid+'/balance').val() === root.child('users/'+auth.uid).child('balance').val() - newData.child('amount').val() && newData.parent().parent().child('users/'+auth.uid+'/winBalance').val() === (root.child('users/'+auth.uid).child('winBalance').exists() ? root.child('users/'+auth.uid).child('winBalance').val() : 0) - newData.child('amount').val() && (root.child('users/'+auth.uid).child('winBalance').exists() ? root.child('users/'+auth.uid).child('winBalance').val() : 0) >= newData.child('amount').val())))"
       }
     },
     "paybots": {

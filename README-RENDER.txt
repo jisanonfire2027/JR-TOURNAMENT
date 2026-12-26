@@ -22,12 +22,42 @@ JR TOURNAMENT — Firebase + Render সেটআপ
 
 যা বদলেছে
 - পুরনো PIN (351) বাদ। অ্যাডমিন এখন email ও password দিয়ে ঢোকে।
-- ইউজার নিজের email বদলাতে পারে না, শুধু password।
+- ইউজার এখন প্রোফাইল থেকে নাম, ইউজার নেম (ঐচ্ছিক), WhatsApp নম্বর, Gmail ও
+  Password — সবই নিজে বদলাতে পারে। Gmail/Password বদলাতে গেলে মাঝেমধ্যে
+  Firebase নিরাপত্তার জন্য লগআউট করে আবার লগইন করতে বলতে পারে, এটা স্বাভাবিক।
+- Sign Up করার সময় এখন WhatsApp নম্বর দেওয়া বাধ্যতামূলক। পুরনো ইউজারদের
+  WhatsApp না থাকলেও সমস্যা নেই, তাদের ডেটা অক্ষত থাকবে।
+- ইউজার নিজের প্রোফাইলে ছবি আপলোড করতে পারে (My Profile ট্যাবের ক্যামেরা বাটনে)।
+- Deposit-এ bKash, Nagad, Rocket ছাড়াও Upay যোগ হয়েছে। bKash/Nagad Agent ও
+  bKash Payment (মার্চেন্ট) নম্বরও আলাদা করে বসানো যায় — নম্বর খালি রাখলে
+  সেই অপশন দেখাবে না। Home Page Manager-এ "bKash Merchant API Key" নামে
+  একটা ঘর আছে, এটা এখনো কার্যকর না, ভবিষ্যতে আসল bKash Payment Gateway
+  চালুর জন্য রাখা হয়েছে।
+- Withdraw পেজের নিচে এখন একটা নোটিশ বোর্ড আছে (Home Page Manager থেকে লিখুন)।
 - অ্যাডমিন user delete করলে তার ডেটা মুছে যায়, login অ্যাকাউন্ট মুছতে হলে
   Firebase > Authentication থেকে delete করুন।
 - ডিভাইস প্রতি অ্যাকাউন্ট লিমিট ব্রাউজারভিত্তিক, ডেটা ক্লিয়ার করলে পাশ কাটানো যায়।
 - আগের localStorage ডেটা নতুন ডাটাবেসে আসবে না।
 - Browser notification শুধু সাইট খোলা থাকলে আসে।
+
+- এখন Sign Up করার সময় ইউজার নেমও বাধ্যতামূলক (নাম, ইউজার নেম, WhatsApp,
+  Gmail, Password — সব লাগবে)। ইউজার নেম ও WhatsApp নম্বর— প্রতিটা একজনের
+  জন্য ইউনিক, দুইজন একই ইউজার নেম/নম্বর ব্যবহার করতে পারবে না।
+- Login পেজে এখন ৩টা উপায়: Gmail+Password, ইউজার নেম+Password, অথবা
+  WhatsApp নম্বর+Password — ইউজার যেকোনো একটা দিয়ে লগইন করতে পারবে।
+- "Developer Info" পেজ (ইউজারদের Profile ট্যাব থেকে) এখন সম্পূর্ণ এডিট করা
+  যায়: Admin Panel > Developer Profile থেকে লোগো আপলোড, নাম বদলানো এবং
+  (আগের একটামাত্র Telegram লিংকের বদলে) ইচ্ছামতো যতগুলো খুশি লিংক
+  (YouTube, Facebook, TikTok, Telegram ইত্যাদি) ছবিসহ যোগ করা যায়।
+
+*** জরুরি: এই আপডেটে database.rules.json অনেকটা বদলে গেছে (প্রোফাইল ছবি,
+নাম/ইউজার নেম/WhatsApp/Gmail এডিট, এবং ইউজার নেম/WhatsApp দিয়ে লগইনের
+জন্য নতুন usernames/phones/uidEmail — এসবের অনুমতির জন্য)। website ফাইল
+আপলোড করার সাথে সাথেই Firebase > Realtime Database > Rules-এ গিয়ে নতুন
+database.rules.json আবার পেস্ট করে Publish দিতে হবে। নাহলে নতুন কোনো
+ফিচার (প্রোফাইল ছবি, নাম বদলানো, ইউজার নেম/WhatsApp দিয়ে লগইন) কাজ করবে
+না (Permission denied আসবে)। পুরনো ইউজাররা Gmail+Password দিয়ে আগের মতোই
+লগইন করতে পারবে, তাদের কিছু বদলাতে হবে না। ***
 
 ঘ) অটোমেটিক পেমেন্ট (JR-Pay-Bot.apk)
 1. database.rules.json আবার Rules-এ পেস্ট করে Publish দিন (নতুন রুলস আছে)।
