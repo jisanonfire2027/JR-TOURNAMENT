@@ -58,7 +58,15 @@
         },
         "joinedMatches": {
           "$mid": {
-            ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.exists() && root.child('users/'+auth.uid).child('blocked').val() !== true && root.child('matches/'+$mid).exists() && (root.child('matches/'+$mid+'/status').val() === 'Registration Open' || root.child('matches/'+$mid+'/status').val() === 'Upcoming') && newData.parent().parent().parent().parent().child('matches/'+$mid+'/joined').val() === root.child('matches/'+$mid+'/joined').val() + 1 && newData.parent().parent().parent().parent().child('matches/'+$mid+'/joined').val() <= root.child('matches/'+$mid+'/total').val() && newData.parent().parent().child('lastOp/type').val() === 'join' && newData.parent().parent().child('lastOp/ref').val() === $mid && newData.parent().parent().child('balance').val() === root.child('users/'+auth.uid).child('balance').val() - root.child('matches/'+$mid+'/fee').val() && newData.parent().parent().child('winBalance').exists() && ((newData.parent().parent().child('winBalance').val() === (root.child('users/'+auth.uid).child('winBalance').exists() ? root.child('users/'+auth.uid).child('winBalance').val() : 0) && (root.child('users/'+auth.uid).child('winBalance').exists() ? root.child('users/'+auth.uid).child('winBalance').val() : 0) <= newData.parent().parent().child('balance').val()) || ((root.child('users/'+auth.uid).child('winBalance').exists() ? root.child('users/'+auth.uid).child('winBalance').val() : 0) > newData.parent().parent().child('balance').val() && newData.parent().parent().child('winBalance').val() === newData.parent().parent().child('balance').val())) && newData.child('fee').val() === root.child('matches/'+$mid+'/fee').val() && newData.child('id').val() === root.child('matches/'+$mid+'/id').val() && newData.child('title').val() === root.child('matches/'+$mid+'/title').val() && newData.child('uid').isString() && newData.child('uid').val().matches(/^[0-9]{6,14}$/)"
+            ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.exists() && root.child('users/'+auth.uid).child('blocked').val() !== true && root.child('matches/'+$mid).exists() && (root.child('matches/'+$mid+'/status').val() === 'Registration Open' || root.child('matches/'+$mid+'/status').val() === 'Upcoming') && newData.parent().parent().parent().parent().child('matches/'+$mid+'/joined').val() === root.child('matches/'+$mid+'/joined').val() + 1 && newData.parent().parent().parent().parent().child('matches/'+$mid+'/joined').val() <= root.child('matches/'+$mid+'/total').val() && newData.parent().parent().child('lastOp/type').val() === 'join' && newData.parent().parent().child('lastOp/ref').val() === $mid && newData.parent().parent().child('balance').val() === root.child('users/'+auth.uid).child('balance').val() - root.child('matches/'+$mid+'/fee').val() && newData.parent().parent().child('winBalance').exists() && ((newData.parent().parent().child('winBalance').val() === (root.child('users/'+auth.uid).child('winBalance').exists() ? root.child('users/'+auth.uid).child('winBalance').val() : 0) && (root.child('users/'+auth.uid).child('winBalance').exists() ? root.child('users/'+auth.uid).child('winBalance').val() : 0) <= newData.parent().parent().child('balance').val()) || ((root.child('users/'+auth.uid).child('winBalance').exists() ? root.child('users/'+auth.uid).child('winBalance').val() : 0) > newData.parent().parent().child('balance').val() && newData.parent().parent().child('winBalance').val() === newData.parent().parent().child('balance').val())) && newData.child('fee').val() === root.child('matches/'+$mid+'/fee').val() && newData.child('id').val() === root.child('matches/'+$mid+'/id').val() && newData.child('title').val() === root.child('matches/'+$mid+'/title').val() && (newData.child('players/0/uid').isString() && newData.child('players/0/uid').val().matches(/^[0-9]{6,14}$/) && newData.child('players/0/name').isString() && newData.child('players/0/name').val().length >= 1 && newData.child('players/0/name').val().length <= 30) && (!newData.child('players/1').exists() || (newData.child('players/1/uid').isString() && newData.child('players/1/uid').val().matches(/^[0-9]{6,14}$/) && newData.child('players/1/name').isString() && newData.child('players/1/name').val().length >= 1 && newData.child('players/1/name').val().length <= 30)) && (!newData.child('players/2').exists() || (newData.child('players/2/uid').isString() && newData.child('players/2/uid').val().matches(/^[0-9]{6,14}$/) && newData.child('players/2/name').isString() && newData.child('players/2/name').val().length >= 1 && newData.child('players/2/name').val().length <= 30)) && (!newData.child('players/3').exists() || (newData.child('players/3/uid').isString() && newData.child('players/3/uid').val().matches(/^[0-9]{6,14}$/) && newData.child('players/3/name').isString() && newData.child('players/3/name').val().length >= 1 && newData.child('players/3/name').val().length <= 30))"
+          }
+        },
+        "paidMatches": {
+          ".write": "auth != null && auth.uid === $uid && newData.isNumber() && newData.parent().child('lastOp/type').val() === 'join' && root.child('matches/'+newData.parent().child('lastOp/ref').val()+'/fee').val() > 0 && !data.parent().child('joinedMatches/'+newData.parent().child('lastOp/ref').val()).exists() && newData.parent().child('joinedMatches/'+newData.parent().child('lastOp/ref').val()).exists() && newData.val() === (data.exists() ? data.val() : 0) + 1"
+        },
+        "monthlyPaid": {
+          "$month": {
+            ".write": "auth != null && auth.uid === $uid && newData.isNumber() && newData.parent().parent().child('lastOp/type').val() === 'join' && root.child('matches/'+newData.parent().parent().child('lastOp/ref').val()+'/fee').val() > 0 && !data.parent().parent().child('joinedMatches/'+newData.parent().parent().child('lastOp/ref').val()).exists() && newData.parent().parent().child('joinedMatches/'+newData.parent().parent().child('lastOp/ref').val()).exists() && newData.val() === (data.exists() ? data.val() : 0) + 1"
           }
         }
       }
@@ -115,6 +123,26 @@
       }
     },
     "leaderboard": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('admins/'+auth.uid).val() === true",
+      "$uid": {
+        "name": {
+          ".write": "auth != null && auth.uid === $uid && newData.isString() && newData.val().length <= 40"
+        },
+        "photo": {
+          ".write": "auth != null && auth.uid === $uid && (newData.val() === null || (newData.isString() && newData.val().length <= 200000))"
+        },
+        "paidMatches": {
+          ".write": "auth != null && auth.uid === $uid && newData.isNumber() && root.child('users/'+$uid+'/lastOp/type').val() === 'join' && root.child('matches/'+root.child('users/'+$uid+'/lastOp/ref').val()+'/fee').val() > 0 && root.child('users/'+$uid+'/joinedMatches/'+root.child('users/'+$uid+'/lastOp/ref').val()).exists() && newData.val() === (data.exists() ? data.val() : 0) + 1"
+        },
+        "monthlyPaid": {
+          "$month": {
+            ".write": "auth != null && auth.uid === $uid && newData.isNumber() && root.child('users/'+$uid+'/lastOp/type').val() === 'join' && root.child('matches/'+root.child('users/'+$uid+'/lastOp/ref').val()+'/fee').val() > 0 && root.child('users/'+$uid+'/joinedMatches/'+root.child('users/'+$uid+'/lastOp/ref').val()).exists() && newData.val() === (data.exists() ? data.val() : 0) + 1"
+          }
+        }
+      }
+    },
+    "leaderboardHistory": {
       ".read": "auth != null",
       ".write": "auth != null && root.child('admins/'+auth.uid).val() === true"
     },
